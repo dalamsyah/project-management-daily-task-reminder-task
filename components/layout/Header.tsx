@@ -7,6 +7,7 @@ import {
   LayoutGrid,
   List,
   Plus,
+  Repeat,
   Search,
   Table2,
   X,
@@ -14,6 +15,7 @@ import {
 import { useStore } from "@/lib/store";
 import { MEMBERS, PRIORITIES, type ViewMode } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import RecurringModal from "../task/RecurringModal";
 
 const TABS: { id: ViewMode; label: string; Icon: typeof List }[] = [
   { id: "list", label: "List", Icon: List },
@@ -31,6 +33,7 @@ export default function Header() {
   const space = project ? s.state.spaces.find((x) => x.id === project.spaceId) : null;
 
   const [filterOpen, setFilterOpen] = useState(false);
+  const [recurringOpen, setRecurringOpen] = useState(false);
   const filterRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const close = (e: MouseEvent) => {
@@ -149,6 +152,14 @@ export default function Header() {
               )}
             </div>
 
+            <button
+              onClick={() => setRecurringOpen(true)}
+              className="flex items-center gap-1.5 rounded-md border border-zinc-700 px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-800"
+            >
+              <Repeat size={14} />
+              Recurring
+            </button>
+
             <div className="relative">
               <Search size={14} className="absolute left-2.5 top-2.5 text-zinc-500" />
               <input
@@ -178,6 +189,9 @@ export default function Header() {
         </div>
       )}
       {!project && <div className="pb-3" />}
+      {project && recurringOpen && (
+        <RecurringModal projectId={project.id} onClose={() => setRecurringOpen(false)} />
+      )}
     </header>
   );
 }

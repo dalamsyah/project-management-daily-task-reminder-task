@@ -27,6 +27,33 @@ export interface Task {
   subtasks: Subtask[];
   order: number;
   createdAt: number;
+  /** Diisi jika tugas dibuat otomatis dari template berulang */
+  recurringId?: string;
+}
+
+export type Frequency = "daily" | "weekly" | "monthly";
+
+export interface RecurringTemplate {
+  id: string;
+  projectId: string;
+  /** Kolom tujuan tugas yang dibuat */
+  groupId: string;
+  title: string;
+  description: string;
+  priority: Priority;
+  assigneeId: string | null;
+  /** Judul subtask yang dibuat bersama tugas */
+  subtasks: string[];
+  frequency: Frequency;
+  /** 0 = Minggu ... 6 = Sabtu (untuk weekly) */
+  weekdays: number[];
+  /** Tanggal dalam bulan, 1-31 (untuk monthly; bulan pendek memakai hari terakhir) */
+  monthDay: number;
+  /** "YYYY-MM-DD" */
+  startDate: string;
+  active: boolean;
+  /** Tanggal kemunculan terakhir yang sudah dibuatkan tugasnya */
+  lastGenerated: string | null;
 }
 
 export interface Group {
@@ -59,6 +86,7 @@ export interface AppState {
   projects: Project[];
   groups: Group[];
   tasks: Task[];
+  recurring: RecurringTemplate[];
   nav: Nav;
   view: ViewMode;
 }

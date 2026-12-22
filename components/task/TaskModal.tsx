@@ -55,6 +55,9 @@ export default function TaskModal() {
             placeholder="Task name"
             className="w-full bg-transparent text-xl font-semibold outline-none placeholder:text-zinc-600"
           />
+          {task.recurringId && (
+            <p className="-mt-3 text-xs text-violet-400">Created from a recurring task</p>
+          )}
 
           <div>
             <h3 className="mb-1.5 text-xs font-semibold uppercase text-zinc-500">Description</h3>

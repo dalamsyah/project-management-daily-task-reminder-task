@@ -37,6 +37,7 @@ export function seedState(): AppState {
       mk(2, { priority: "normal" }),
       mk(3),
     ],
+    recurring: [],
     nav: { type: "project", id: "p1" },
     view: "board",
   };

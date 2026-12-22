@@ -23,7 +23,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Calendar, Pencil, Plus, Trash2 } from "lucide-react";
+import { Calendar, Pencil, Plus, Repeat, Trash2 } from "lucide-react";
 import { useProjectGroups, useProjectTasks, useStore } from "@/lib/store";
 import type { Group, Task } from "@/lib/types";
 import { cn, formatDue, isOverdue } from "@/lib/utils";
@@ -313,7 +313,12 @@ function CardBody({ task, overlay }: { task: Task; overlay?: boolean }) {
         overlay && "w-72 rotate-1 shadow-2xl"
       )}
     >
-      <p className="break-words text-sm text-zinc-100">{task.title}</p>
+      <p className="break-words text-sm text-zinc-100">
+        {task.recurringId && (
+          <Repeat size={12} className="mr-1.5 inline text-violet-400" aria-label="Recurring" />
+        )}
+        {task.title}
+      </p>
       {task.subtasks.length > 0 && (
         <p className="mt-1 text-xs text-zinc-500">
           {subDone}/{task.subtasks.length} subtasks
