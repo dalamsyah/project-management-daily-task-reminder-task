@@ -1,12 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import type { Group, Repeat, Task } from "@/lib/types";
-
-export type TaskDraft = Pick<
-  Task,
-  "title" | "notes" | "groupId" | "due" | "remindBefore" | "repeat"
->;
+import type { Column, Repeat } from "@/lib/types";
+import type { TaskDraft } from "@/lib/useBoard";
 
 const REMIND_OPTIONS: { label: string; value: number | null }[] = [
   { label: "Tanpa pengingat", value: null },
@@ -18,30 +14,30 @@ const REMIND_OPTIONS: { label: string; value: number | null }[] = [
 ];
 
 interface Props {
-  groups: Group[];
+  columns: Column[];
   initial?: TaskDraft;
-  defaultGroupId?: string | null;
+  defaultColumnId: string;
   submitLabel: string;
   onSubmit: (d: TaskDraft) => void;
-  onCancel?: () => void;
+  onCancel: () => void;
+  onDelete?: () => void;
 }
 
 const input =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200";
+  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 disabled:bg-slate-100 disabled:text-slate-400";
 
 export default function TaskForm({
-  groups,
+  columns,
   initial,
-  defaultGroupId = null,
+  defaultColumnId,
   submitLabel,
   onSubmit,
   onCancel,
+  onDelete,
 }: Props) {
   const [title, setTitle] = useState(initial?.title ?? "");
   const [notes, setNotes] = useState(initial?.notes ?? "");
-  const [groupId, setGroupId] = useState<string | null>(
-    initial ? initial.groupId : defaultGroupId
-  );
+  const [columnId, setColumnId] = useState(initial?.columnId ?? defaultColumnId);
   const [due, setDue] = useState(initial?.due ?? "");
   const [remindBefore, setRemindBefore] = useState<number | null>(
     initial?.remindBefore ?? null
@@ -54,46 +50,34 @@ export default function TaskForm({
     onSubmit({
       title: title.trim(),
       notes: notes.trim(),
-      groupId,
+      columnId,
       due: due || null,
       remindBefore: due ? remindBefore : null,
       repeat: due ? repeat : "none",
     });
-    if (!initial) {
-      setTitle("");
-      setNotes("");
-      setDue("");
-      setRemindBefore(null);
-      setRepeat("none");
-    }
   };
 
   return (
     <form onSubmit={submit} className="space-y-3">
       <input
         className={input}
-        placeholder="Tugas baru..."
+        placeholder="Judul tugas"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
-        autoFocus={!!initial}
+        autoFocus
       />
       <textarea
         className={input}
         placeholder="Catatan (opsional)"
-        rows={2}
+        rows={3}
         value={notes}
         onChange={(e) => setNotes(e.target.value)}
       />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <select
-          className={input}
-          value={groupId ?? ""}
-          onChange={(e) => setGroupId(e.target.value || null)}
-        >
-          <option value="">Tanpa grup</option>
-          {groups.map((g) => (
-            <option key={g.id} value={g.id}>
-              {g.name}
+        <select className={input} value={columnId} onChange={(e) => setColumnId(e.target.value)}>
+          {columns.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
             </option>
           ))}
         </select>
@@ -128,20 +112,27 @@ export default function TaskForm({
           <option value="weekly">Setiap minggu</option>
         </select>
       </div>
-      <div className="flex gap-2">
+      <div className="flex items-center gap-2">
         <button
           type="submit"
           className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
         >
           {submitLabel}
         </button>
-        {onCancel && (
+        <button
+          type="button"
+          onClick={onCancel}
+          className="rounded-lg px-4 py-2 text-sm text-slate-600 hover:bg-slate-100"
+        >
+          Batal
+        </button>
+        {onDelete && (
           <button
             type="button"
-            onClick={onCancel}
-            className="rounded-lg px-4 py-2 text-sm text-slate-600 hover:bg-slate-100"
+            onClick={onDelete}
+            className="ml-auto rounded-lg px-4 py-2 text-sm text-red-600 hover:bg-red-50"
           >
-            Batal
+            Hapus
           </button>
         )}
       </div>
