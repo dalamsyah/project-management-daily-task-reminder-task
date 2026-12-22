@@ -1,6 +1,7 @@
-# Daily Task
+# Project Board
 
-Board ala Kanban untuk tugas harian, dengan pengingat. Next.js + Tailwind + Firebase (opsional).
+Kanban board bergaya ClickUp (dark mode). Next.js 14 + React 18 + Tailwind CSS + Lucide Icons.
+Data disimpan di LocalStorage browser (key `pm-clickup:v1`).
 
 ## Jalankan
 
@@ -9,18 +10,22 @@ npm install
 npm run dev
 ```
 
-Tanpa konfigurasi Firebase, aplikasi jalan dalam mode lokal (data di browser).
+## Struktur
 
-## Aktifkan Firebase (gratis, sinkron antar perangkat)
+```
+app/                  layout, halaman, CSS global
+components/
+  AppShell.tsx        susunan sidebar + header + konten
+  layout/             Sidebar, Header (breadcrumb, tab view, filter, search, Add Task)
+  board/BoardView     Kanban + drag and drop (dnd-kit)
+  views/              ListView, TableView, Home/Inbox/My Tasks
+  task/TaskModal      detail tugas (judul, deskripsi, status, prioritas, tanggal, subtasks)
+  ui.tsx              Avatar, PriorityFlag
+lib/
+  types.ts            tipe data + daftar member dan prioritas
+  seed.ts             data awal
+  store.tsx           state + aksi + penyimpanan LocalStorage
+  utils.ts            helper
+```
 
-1. Buat project di https://console.firebase.google.com (paket Spark, gratis).
-2. **Build → Authentication → Sign-in method**: aktifkan **Google**.
-3. **Build → Firestore Database → Create database** (mode production).
-4. Tab **Rules** di Firestore: tempel isi `firestore.rules`, lalu **Publish**.
-5. **Project settings → General → Your apps → Web app (`</>`)**: daftarkan app, salin nilai `firebaseConfig`.
-6. Salin `.env.local.example` ke `.env.local` dan isi 4 nilainya.
-7. **Authentication → Settings → Authorized domains**: tambahkan domain Vercel Anda (misalnya `nama-app.vercel.app`).
-
-## Deploy ke Vercel
-
-Di Vercel, **Settings → Environment Variables**: isi 4 variabel yang sama dengan `.env.local`, lalu redeploy.
+Untuk reset data, hapus key `pm-clickup:v1` di DevTools → Application → Local Storage.

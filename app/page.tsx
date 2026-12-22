@@ -1,5 +1,5 @@
-import App from "@/components/App";
+import AppShell from "@/components/AppShell";
 
 export default function Page() {
-  return <App />;
+  return <AppShell />;
 }
